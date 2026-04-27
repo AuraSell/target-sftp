@@ -1,0 +1,128 @@
+version: 1
+default_environment: dev
+
+environments:
+  - name: dev
+
+plugins:
+  loaders:
+    - name: target-sftp
+      namespace: target_sftp
+      pip_url: -e .
+      executable: target-sftp
+      settings:
+        - name: host
+          kind: string
+          label: SFTP Host
+          description: Hostname or IP address of the SFTP server.
+
+        - name: port
+          kind: integer
+          label: SFTP Port
+          value: 22
+          description: SSH port of the SFTP server.
+
+        - name: username
+          kind: string
+          label: Username
+          description: Username for SSH authentication.
+
+        - name: password
+          kind: password
+          label: Password
+          description: Password for password-based SSH authentication.
+          sensitive: true
+
+        - name: private_key
+          kind: password
+          label: Private Key (PEM string)
+          description: >-
+            PEM-encoded private key as a raw string (not a file path).
+            Supports Ed25519, ECDSA, and RSA key types.
+          sensitive: true
+
+        - name: private_key_passphrase
+          kind: password
+          label: Private Key Passphrase
+          description: Passphrase to decrypt the private key, if encrypted.
+          sensitive: true
+
+        - name: host_key
+          kind: string
+          label: Host Key
+          description: >-
+            Expected server host key in "<key-type> <base64>" format,
+            e.g. "ssh-ed25519 AAAA...".
+
+        - name: skip_host_key_verification
+          kind: boolean
+          label: Skip Host Key Verification
+          value: false
+          description: >-
+            Disable host key verification. INSECURE — for development use only.
+
+        - name: destination_path
+          kind: string
+          label: Destination Path
+          value: /
+          description: Base remote directory for uploaded files.
+
+        - name: path_template
+          kind: string
+          label: Path Template
+          value: "{stream_name}/{datestamp}-{timestamp}.{extension}"
+          description: >-
+            Template for the remote file path relative to destination_path.
+            Supported variables: {stream_name}, {date}, {datestamp},
+            {timestamp}, {year}, {month}, {day}, {uuid}, {extension}.
+
+        - name: file_format
+          kind: options
+          label: File Format
+          value: jsonl
+          options:
+            - label: JSONL (newline-delimited JSON)
+              value: jsonl
+            - label: CSV
+              value: csv
+          description: Output file format.
+
+        - name: csv_delimiter
+          kind: string
+          label: CSV Delimiter
+          value: ","
+          description: Field delimiter for CSV output.
+
+        - name: batch_size
+          kind: integer
+          label: Batch Size
+          value: 10000
+          description: Maximum number of records per uploaded file.
+
+        - name: atomic_write
+          kind: boolean
+          label: Atomic Write
+          value: true
+          description: >-
+            Write to a .tmp file and rename on completion to prevent
+            consumers from reading partial files.
+
+        - name: create_destination_path
+          kind: boolean
+          label: Create Destination Path
+          value: true
+          description: >-
+            Automatically create missing remote directories (mkdir -p)
+            before uploading.
+
+        - name: file_chmod
+          kind: integer
+          label: File Permissions (chmod)
+          value: 420  # 0o644
+          description: POSIX permission bits applied to uploaded files (decimal integer).
+
+        - name: timeout
+          kind: integer
+          label: SSH Timeout
+          value: 30
+          description: SSH connection timeout in seconds.

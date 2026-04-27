@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "target-sftp"
+version = "0.1.0"
+description = "A Singer target that uploads records as files to an SFTP server."
+authors = [{ name = "Aurasell" }]
+license = { text = "Apache-2.0" }
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "singer-sdk>=0.39.0",
+    "paramiko>=3.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-mock>=3.14.0",
+]
+
+[project.scripts]
+target-sftp = "target_sftp.target:TargetSFTP.cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["target_sftp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
